@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome Display - BuySellRent Reception</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-color, #667eea) 0%, var(--secondary-color, #764ba2) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            --primary-color: {{ branding.primary_color|default:"#667eea" }};
+            --secondary-color: {{ branding.secondary_color|default:"#764ba2" }};
+        }
+
+        .welcome-container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: linear-gradient(135deg, var(--primary-color, #667eea) 0%, var(--secondary-color, #764ba2) 50%, #f093fb 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .logo-area {
+            margin-bottom: 2rem;
+            animation: slideInDown 0.8s ease;
+        }
+
+        .company-logo {
+            width: 150px;
+            height: 150px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: white;
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .welcome-text {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .client-name {
+            font-size: 4.5rem;
+            font-weight: 900;
+            color: #ffeb3b;
+            text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.4);
+            margin: 1rem 0;
+            animation: slideInUp 0.8s ease 0.3s both;
+        }
+
+        .client-info {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 3rem 4rem;
+            border-radius: 2rem;
+            max-width: 900px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideInUp 0.8s ease 0.5s both;
+            margin-bottom: 2rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-item {
+            text-align: center;
+            color: white;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .info-label {
+            font-size: 0.95rem;
+            color: #e0e0e0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .time-widget {
+            font-size: 2rem;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: white;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .empty-state h2 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .empty-state p {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            background: #4caf50;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% {
+                opacity: 1;
+            }
+            25%, 75% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive design for different TV sizes */
+        @media (max-width: 1920px) {
+            .welcome-text {
+                font-size: 3rem;
+            }
+            .client-name {
+                font-size: 4rem;
+            }
+            .info-value {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 1366px) {
+            .welcome-text {
+                font-size: 2.5rem;
+            }
+            .client-name {
+                font-size: 3rem;
+            }
+            .client-info {
+                padding: 2rem 3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .company-logo {
+                width: 100px;
+                height: 100px;
+                font-size: 3rem;
+            }
+            .welcome-text {
+                font-size: 1.8rem;
+            }
+            .client-name {
+                font-size: 2.2rem;
+            }
+            .client-info {
+                padding: 1.5rem 2rem;
+            }
+            .info-row {
+                gap: 1rem;
+            }
+            .info-value {
+                font-size: 1.2rem;
+            }
+        }
+
+        .refresh-status {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Recent Entries Section */
+        .recent-entries-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            max-width: 350px;
+            max-height: 300px;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            animation: slideInLeft 0.6s ease;
+        }
+
+        .recent-entries-panel h6 {
+            color: var(--primary-color, #667eea);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            border-bottom: 2px solid var(--primary-color, #667eea);
+            padding-bottom: 0.5rem;
+        }
+
+        .entry-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .entry-item:last-child {
+            border-bottom: none;
+        }
+
+        .entry-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9rem;
+            flex: 1;
+        }
+
+        .entry-product {
+            background: var(--primary-color, #667eea);
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            margin-left: 0.5rem;
+        }
+
+        .entry-time {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 0.25rem;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="welcome-container" id="welcomeContainer">
+        {% if current_client %}
+            <div class="logo-area">
+                <div class="company-logo">
+                    🏢
+                </div>
+            </div>
+
+            <div class="welcome-message">
+                <div class="welcome-text">Welcome</div>
+                <div class="client-name" id="clientName">{{ current_client.names }}</div>
+            </div>
+
+            <div class="client-info" id="clientInfo">
+                <div class="info-row">
+                    <div class="info-item">
+                        <div class="info-label">📱 Phone</div>
+                        <div class="info-value" id="clientPhone">{{ current_client.phone }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">📦 Product</div>
+                        <div class="info-value" id="clientProduct">{{ current_client.product }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">📍 Address</div>
+                        <div class="info-value" id="clientAddress">{{ current_client.address }}</div>
+                    </div>
+                </div>
+                <div class="info-row">
+                    <div class="info-item">
+                        <div class="info-label">⏰ Check-in Time</div>
+                        <div class="time-widget" id="clientTime">{{ current_client.formatted_time }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">🏢 Company</div>
+                        <div class="info-value" id="clientCompany">{{ current_client.get_company_display }}</div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h2>🏢 BuySellRent</h2>
+                <p><span class="status-indicator"></span> Ready to Welcome Clients</p>
+                <p style="font-size: 1.2rem; opacity: 0.8;">Waiting for receptionist to register a new client...</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="refresh-status" id="refreshStatus">
+        <span class="status-indicator"></span> Live Update
+    </div>
+
+    <!-- Recent Entries Panel -->
+    <div class="recent-entries-panel" id="recentEntriesPanel">
+        <h6>📋 Recent Check-ins</h6>
+        <div id="recentEntriesList">
+            <!-- Dynamically populated -->
+        </div>
+    </div>
+
+    <script>
+        const refreshInterval = 3000; // 3 seconds
+        let lastClientId = {% if current_client %}{{ current_client.id }}{% else %}null{% endif %};
+        let recentEntries = [];
+
+        // Set CSS variables for branding colors
+        const style = document.documentElement.style;
+        style.setProperty('--primary-color', '{{ branding.primary_color|default:"#667eea" }}');
+        style.setProperty('--secondary-color', '{{ branding.secondary_color|default:"#764ba2" }}');
+
+        function updateDisplay() {
+            fetch('{% url "get_latest_client" %}')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.exists) {
+                        // Check if client data changed
+                        if (!lastClientId || lastClientId !== data.id) {
+                            lastClientId = data.id;
+                            updateClientInfo(data);
+                            addToRecentEntries(data);
+                            // Trigger animation
+                            animateUpdate();
+                        } else {
+                            // Update time
+                            document.getElementById('clientTime').textContent = data.time;
+                        }
+                    } else {
+                        showEmptyState();
+                    }
+                })
+                .catch(error => {
+                    console.error('Update error:', error);
+                });
+        }
+
+        function updateClientInfo(data) {
+            document.getElementById('clientName').textContent = data.names;
+            document.getElementById('clientPhone').textContent = data.phone;
+            document.getElementById('clientProduct').textContent = data.product;
+            document.getElementById('clientAddress').textContent = data.address;
+            document.getElementById('clientTime').textContent = data.time;
+            document.getElementById('clientCompany').textContent = data.company;
+        }
+
+        function addToRecentEntries(data) {
+            // Add to beginning of array
+            recentEntries.unshift({
+                name: data.names,
+                product: data.product,
+                time: data.time
+            });
+
+            // Keep only last 5 entries
+            if (recentEntries.length > 5) {
+                recentEntries.pop();
+            }
+
+            updateRecentEntriesDisplay();
+        }
+
+        function updateRecentEntriesDisplay() {
+            const list = document.getElementById('recentEntriesList');
+            list.innerHTML = '';
+
+            if (recentEntries.length === 0) {
+                list.innerHTML = '<div style="color: #999; font-size: 0.85rem; text-align: center;">No recent entries</div>';
+                return;
+            }
+
+            recentEntries.forEach(entry => {
+                const entryDiv = document.createElement('div');
+                entryDiv.className = 'entry-item';
+                entryDiv.innerHTML = `
+                    <div style="flex: 1;">
+                        <div class="entry-name">${escapeHtml(entry.name)}</div>
+                        <div class="entry-time">${entry.time}</div>
+                    </div>
+                    <div class="entry-product">${escapeHtml(entry.product)}</div>
+                `;
+                list.appendChild(entryDiv);
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function animateUpdate() {
+            const container = document.getElementById('welcomeContainer');
+            container.style.animation = 'none';
+            setTimeout(() => {
+                container.style.animation = 'fadeIn 0.8s ease';
+            }, 10);
+        }
+
+        function showEmptyState() {
+            const container = document.getElementById('welcomeContainer');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <h2>🏢 BuySellRent</h2>
+                    <p><span class="status-indicator"></span> Ready to Welcome Clients</p>
+                    <p style="font-size: 1.2rem; opacity: 0.8;">Waiting for receptionist to register a new client...</p>
+                </div>
+            `;
+        }
+
+        // Auto-update every 3 seconds
+        setInterval(updateDisplay, refreshInterval);
+
+        // Update on page visibility change (pause when tab not visible)
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                console.log('Display paused (tab not visible)');
+            } else {
+                console.log('Display resumed');
+                updateDisplay(); // Immediate update when tab becomes visible
+            }
+        });
+
+        // Initial setup
+        console.log('Smart TV Display - Live Updates Enabled with Branding');
+        updateRecentEntriesDisplay();
+    </script>
+</body>
+</html>

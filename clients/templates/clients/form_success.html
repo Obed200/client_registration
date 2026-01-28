@@ -1,0 +1,224 @@
+{% extends 'clients/base.html' %}
+
+{% block title %}Client Registered Successfully{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 60vh;
+        animation: fadeIn 0.6s ease;
+    }
+
+    .success-icon {
+        font-size: 5rem;
+        margin-bottom: 2rem;
+        animation: bounceIn 0.8s ease;
+    }
+
+    .success-message {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .success-message h2 {
+        color: var(--success-color);
+        margin-bottom: 1rem;
+        font-weight: 700;
+    }
+
+    .success-message p {
+        font-size: 1.2rem;
+        color: #666;
+        margin-bottom: 0.5rem;
+    }
+
+    .client-summary {
+        background: white;
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        max-width: 500px;
+        width: 100%;
+        animation: slideUp 0.6s ease 0.2s both;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .summary-row:last-child {
+        border-bottom: none;
+    }
+
+    .summary-label {
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .summary-value {
+        color: #666;
+        word-break: break-all;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .btn-action {
+        padding: 0.875rem 2rem;
+        font-weight: 600;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-new {
+        background-color: var(--success-color);
+        color: white;
+    }
+
+    .btn-new:hover {
+        background-color: #229954;
+        color: white;
+        transform: scale(1.05);
+    }
+
+    .btn-view {
+        background-color: #3498db;
+        color: white;
+    }
+
+    .btn-view:hover {
+        background-color: #2980b9;
+        color: white;
+        transform: scale(1.05);
+    }
+
+    .countdown {
+        font-size: 0.9rem;
+        color: #999;
+        margin-top: 1rem;
+    }
+
+    @keyframes bounceIn {
+        0% {
+            transform: scale(0);
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-container">
+    <div class="success-icon">✅</div>
+
+    <div class="success-message">
+        <h2>Client Registered Successfully!</h2>
+        <p>The information has been saved and is now displaying on the TV screen.</p>
+    </div>
+
+    <div class="client-summary">
+        <div class="summary-row">
+            <span class="summary-label">👤 Name</span>
+            <span class="summary-value">{{ client.names }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">📱 Phone</span>
+            <span class="summary-value">{{ client.phone }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">📦 Product</span>
+            <span class="summary-value">{{ client.product }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">📍 Address</span>
+            <span class="summary-value">{{ client.address }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">⏰ Check-in Time</span>
+            <span class="summary-value">{{ client.formatted_time }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">🏢 Company</span>
+            <span class="summary-value">{{ client.get_company_display }}</span>
+        </div>
+    </div>
+
+    <div class="button-group">
+        <a href="{% url 'receptionist_form' %}" class="btn-action btn-new">
+            ➕ Register New Client
+        </a>
+        <a href="{% url 'display_dashboard' %}" class="btn-action btn-view" target="_blank">
+            📺 View TV Display
+        </a>
+    </div>
+
+    <div class="countdown">
+        Redirecting to form in <span id="countdown">5</span> seconds...
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let seconds = 5;
+    const countdownEl = document.getElementById('countdown');
+
+    const timer = setInterval(() => {
+        seconds--;
+        countdownEl.textContent = seconds;
+        if (seconds <= 0) {
+            clearInterval(timer);
+            window.location.href = '{% url "receptionist_form" %}';
+        }
+    }, 1000);
+
+    // Allow user to cancel redirect by clicking
+    document.addEventListener('click', () => {
+        if (seconds > 0) {
+            clearInterval(timer);
+            // Just remove the countdown text
+            document.querySelector('.countdown').innerHTML = 
+                'Auto-redirect cancelled. <a href="{% url "receptionist_form" %}" style="color: var(--success-color);">Click here</a> to go back.';
+        }
+    });
+</script>
+{% endblock %}

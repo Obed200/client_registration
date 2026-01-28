@@ -1,0 +1,264 @@
+{% extends 'clients/base.html' %}
+{% load form_filters %}
+
+{% block title %}Receptionist Form - Reception Display System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .input-icon {
+        position: relative;
+    }
+
+    .input-icon::before {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.2rem;
+        pointer-events: none;
+    }
+
+    .names-input {
+        padding-left: 45px;
+    }
+
+    .names-input::before {
+        content: '👤';
+    }
+
+    .phone-input {
+        padding-left: 45px;
+    }
+
+    .phone-input::before {
+        content: '📞';
+    }
+
+    .product-input {
+        padding-left: 45px;
+    }
+
+    .product-input::before {
+        content: '📦';
+    }
+
+    .address-input {
+        padding-left: 45px;
+    }
+
+    .address-input::before {
+        content: '📍';
+    }
+
+    .form-errors {
+        background-color: #f8d7da;
+        border-left: 4px solid #f5c6cb;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .error-item {
+        color: #721c24;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+
+    .error-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 0.875rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 0.5rem;
+    }
+
+    .recent-clients {
+        background: white;
+        padding: 2rem;
+        border-radius: 1rem;
+        margin-top: 2rem;
+    }
+
+    .client-item {
+        padding: 1rem;
+        border-left: 4px solid var(--success-color);
+        background-color: #f8f9fa;
+        margin-bottom: 0.75rem;
+        border-radius: 0.25rem;
+    }
+
+    .client-item small {
+        color: #6c757d;
+    }
+
+    .counter-badge {
+        display: inline-block;
+        background-color: var(--accent-color);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 2rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .form-section {
+        animation: fadeIn 0.5s ease;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="form-section">
+            <h2 class="mb-4">
+                <span class="counter-badge" id="form-counter">Welcome</span>
+                Client Information Form
+            </h2>
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {% for error in form.non_field_errors %}
+                        <div class="error-item">⚠️ {{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="POST" id="clientForm" novalidate>
+                {% csrf_token %}
+
+                {% for field in form %}
+                    {% if field.field.widget.input_type != 'hidden' %}
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}" class="form-label">
+                                {{ field.label }}
+                                {% if field.field.required %}<span style="color: red;">*</span>{% endif %}
+                            </label>
+                            
+                            {% if field.name == 'names' %}
+                                {{ field|add_class:"form-control form-control-lg names-input" }}
+                            {% elif field.name == 'phone' %}
+                                {{ field|add_class:"form-control form-control-lg phone-input" }}
+                            {% elif field.name == 'product' %}
+                                {{ field|add_class:"form-control form-control-lg product-input" }}
+                            {% elif field.name == 'address' %}
+                                {{ field|add_class:"form-control form-control-lg address-input" }}
+                            {% else %}
+                                {{ field|add_class:"form-control form-control-lg" }}
+                            {% endif %}
+
+                            {% if field.errors %}
+                                <div class="text-danger small mt-2">
+                                    {% for error in field.errors %}
+                                        ❌ {{ error }}<br>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            {% if field.help_text %}
+                                <small class="text-muted d-block mt-2">{{ field.help_text|safe }}</small>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                <button type="submit" class="btn btn-primary btn-submit">
+                    ✅ Save & Display Client Information
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="recent-clients">
+            <h5 class="mb-3">📊 Recent Entries</h5>
+            {% if recent_clients %}
+                <small class="text-muted d-block mb-3">Last 5 clients registered:</small>
+                {% for client in recent_clients %}
+                    <div class="client-item">
+                        <strong>{{ client.names }}</strong>
+                        <small class="d-block text-muted">{{ client.formatted_time }} | {{ client.product }}</small>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">
+                    <small>No clients registered yet. Be the first to register!</small>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="alert alert-info mt-3">
+            <h6>💡 Tips:</h6>
+            <ul class="mb-0 ps-3">
+                <li>Fill all fields carefully</li>
+                <li>Check the TV display while entering data</li>
+                <li>Each entry appears automatically</li>
+                <li>Data is saved securely</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Form counter animation
+    const form = document.getElementById('clientForm');
+    const counter = document.getElementById('form-counter');
+    let submitCount = 0;
+
+    form.addEventListener('submit', function(e) {
+        // Client-side validation
+        if (!form.checkValidity() === false) {
+            submitCount++;
+            counter.textContent = `${submitCount} clients`;
+            counter.style.backgroundColor = 'var(--success-color)';
+        }
+        e.preventDefault;
+    });
+
+    // Auto-focus first field
+    document.querySelector('[name="names"]').focus();
+
+    // Disable submit button after clicking
+    form.addEventListener('submit', function() {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+    });
+</script>
+{% endblock %}

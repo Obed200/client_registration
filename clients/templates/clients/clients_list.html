@@ -1,0 +1,219 @@
+{% extends 'clients/base.html' %}
+
+{% block title %}Clients List - Reception Display System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .list-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .list-header h2 {
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-badge {
+        display: inline-block;
+        background-color: var(--success-color);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-weight: 600;
+        margin-left: 1rem;
+    }
+
+    .clients-table-container {
+        background: white;
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .table {
+        margin: 0;
+    }
+
+    .table thead {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #34495e 100%);
+        color: white;
+    }
+
+    .table thead th {
+        border: none;
+        padding: 1.25rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+    }
+
+    .table tbody td {
+        padding: 1.25rem;
+        border-bottom: 1px solid #eee;
+        vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f9f9f9;
+    }
+
+    .client-name {
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .time-badge {
+        background-color: #e8f4f8;
+        color: #0c5460;
+        padding: 0.4rem 0.8rem;
+        border-radius: 0.25rem;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #999;
+    }
+
+    .empty-state h4 {
+        margin-bottom: 1rem;
+        color: #666;
+    }
+
+    .empty-state p {
+        margin-bottom: 2rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-sm {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
+    }
+
+    .pagination-custom {
+        margin-top: 2rem;
+        justify-content: center;
+    }
+
+    @media (max-width: 768px) {
+        .table thead {
+            font-size: 0.75rem;
+        }
+
+        .table thead th {
+            padding: 0.75rem;
+        }
+
+        .table tbody td {
+            padding: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .stat-badge {
+            display: block;
+            margin: 0.5rem 0;
+            margin-left: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="list-header">
+    <h2>
+        📋 Registered Clients
+        <span class="stat-badge">{{ total_count }} Total</span>
+    </h2>
+    <p class="text-muted mb-0">Complete history of all clients registered in the system</p>
+</div>
+
+{% if clients %}
+    <div class="clients-table-container">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>👤 Full Name</th>
+                    <th>📱 Phone</th>
+                    <th>📦 Product</th>
+                    <th>📍 Address</th>
+                    <th>⏰ Time</th>
+                    <th>🏢 Company</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in clients %}
+                    <tr>
+                        <td><strong>{{ forloop.counter }}</strong></td>
+                        <td><span class="client-name">{{ client.names }}</span></td>
+                        <td>{{ client.phone }}</td>
+                        <td>{{ client.product }}</td>
+                        <td>{{ client.address }}</td>
+                        <td>
+                            <span class="time-badge">
+                                {{ client.time|date:"M d, H:i:s" }}
+                            </span>
+                        </td>
+                        <td>{{ client.get_company_display }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="/admin/clients/client/{{ client.id }}/change/" 
+                                   class="btn btn-sm btn-outline-primary" target="_blank">
+                                   ✏️ Edit
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h4>📭 No Clients Registered Yet</h4>
+        <p>The receptionist form is ready to register the first client.</p>
+        <a href="{% url 'receptionist_form' %}" class="btn btn-primary">
+            ➕ Go to Receptionist Form
+        </a>
+    </div>
+{% endif %}
+
+<div class="mt-4 text-center">
+    <a href="{% url 'receptionist_form' %}" class="btn btn-success btn-lg me-2">
+        ➕ Register New Client
+    </a>
+    <a href="{% url 'display_dashboard' %}" class="btn btn-info btn-lg" target="_blank">
+        📺 View TV Display
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-refresh the page every 30 seconds to see new entries
+    setTimeout(() => {
+        location.reload();
+    }, 30000);
+
+    // Add smooth animations
+    document.addEventListener('DOMContentLoaded', function() {
+        const rows = document.querySelectorAll('tbody tr');
+        rows.forEach((row, index) => {
+            row.style.animation = `fadeIn 0.5s ease ${index * 0.05}s both`;
+        });
+    });
+</script>
+{% endblock %}
